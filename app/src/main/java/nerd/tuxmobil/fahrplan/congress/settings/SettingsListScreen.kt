@@ -30,6 +30,7 @@ import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.DeviceTimezone
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.EngelsystemUrlClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.FastSwipingClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.InsistentAlarmClicked
+import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.NextcloudSyncClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.ScheduleChangesFavoritesFilterClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.ScheduleRefreshIntervalClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.ScheduleStatisticClicked
@@ -158,6 +159,15 @@ private fun CategoryGeneral(
                 alternativeScheduleUrl = state.settings.alternativeScheduleUrl,
                 showDivider = showDivider,
                 onViewEvent = onViewEvent,
+            )
+        }
+
+        if (state.isNextcloudSyncVisible) {
+            ClickPreference(
+                title = stringResource(R.string.preference_title_nextcloud_sync),
+                subtitle = stringResource(R.string.preference_summary_nextcloud_sync),
+                showDivider = showDivider,
+                onClick = { onViewEvent(NextcloudSyncClicked) },
             )
         }
 

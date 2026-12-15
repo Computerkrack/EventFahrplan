@@ -19,6 +19,7 @@ import nerd.tuxmobil.fahrplan.congress.contract.BundleKeys.USE_DEVICE_TIME_ZONE_
 import nerd.tuxmobil.fahrplan.congress.preferences.SettingsRepository
 import nerd.tuxmobil.fahrplan.congress.repositories.AppRepository
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.LaunchNotificationSettingsScreen
+import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.LaunchNextcloudSyncSettings
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.LaunchSessionAlarmChannelSettingsScreen
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.NavigateBack
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.NavigateTo
@@ -40,6 +41,7 @@ import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.DeviceTimezone
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.EngelsystemUrlClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.FastSwipingClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.InsistentAlarmClicked
+import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.NextcloudSyncClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.ResetSocialMediaHashtagsHandles
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.ScheduleChangesFavoritesFilterClicked
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.ScheduleRefreshIntervalClicked
@@ -106,6 +108,7 @@ internal class SettingsViewModel(
         ResetSocialMediaHashtagsHandles -> resetSocialMediaHashtagsHandles()
         EngelsystemUrlClicked -> navigateTo(EngelSystemUrl)
         is SetEngelsystemShiftsUrl -> updateEngelsystemShiftsUrl(viewEvent.url)
+        NextcloudSyncClicked -> sendEffect(LaunchNextcloudSyncSettings)
     }
 
     private fun updateScheduleRefreshInterval(refreshInterval: Int) {

@@ -94,6 +94,29 @@ could look like:
 4. Select a build variant (e.g. `ccc40c3Debug`) from **Build > Select Build Variant**
 5. Run on a connected device or emulator
 
+### Build and release the private 40C3 app
+
+The `private` build type creates a separate app (`info.metadude.android.congress.schedule.private`)
+that can be installed alongside the regular 40C3 app. It adds encrypted Nextcloud credentials and
+favorites-only sync. Build a development-signed local APK with:
+
+```shell
+./gradlew :app:assembleCcc40c3Private
+```
+
+To publish a signed APK from GitHub Actions, create a dedicated Android signing keystore and add
+The local APK uses your machine's Android debug key and is not updateable from a GitHub release.
+To publish a release-signed APK from GitHub Actions, create a dedicated Android signing keystore and add
+these repository Actions secrets: `PRIVATE_SIGNING_KEYSTORE_BASE64` (the keystore encoded as one
+base64 line), `PRIVATE_SIGNING_KEYSTORE_PASSWORD`, `PRIVATE_SIGNING_KEY_ALIAS`, and
+`PRIVATE_SIGNING_KEY_PASSWORD`. Keep the keystore and passwords private; never commit them.
+For example, create a key with `keytool -genkeypair -keystore ccc40c3-private.jks -alias 40c3-private -keyalg RSA -keysize 4096 -validity 10000`,
+then encode that file as one line for the first secret. Pushing a tag matching `private-v*`
+builds the APK and attaches it to a GitHub Release. Each release gets a higher Android version
+code so it can update the previous private APK. Releases in this public repository are publicly
+downloadable; "private" means the separate app ID and your Nextcloud-backed data, not a private
+release listing.
+
 ### Create an app for your event
 
 The project uses Android [product flavors](https://developer.android.com/build/build-variants#product-flavors)

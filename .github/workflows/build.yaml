@@ -18,10 +18,10 @@ jobs:
           cache: 'gradle'
             
       - name: Build the app
-        run: ./gradlew assembleCcc40c3
+        run: ./gradlew assembleCcc40c3 assembleCcc40c3Private
 
       - name: Unit Tests
-        run: ./gradlew testDebugUnitTest testCcc40c3DebugUnitTest assembleCcc40c3Debug lintAnalyzeCcc40c3Debug
+        run: ./gradlew testDebugUnitTest testCcc40c3DebugUnitTest testCcc40c3PrivateUnitTest assembleCcc40c3Debug lintAnalyzeCcc40c3Debug
 
       - name: Publish unit-test results
         uses: EnricoMi/publish-unit-test-result-action@v2

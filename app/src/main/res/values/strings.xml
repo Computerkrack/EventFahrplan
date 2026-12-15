@@ -71,6 +71,21 @@
         The schedule has been updated.
     </string>
     <string name="settings">Settings</string>
+    <string name="private_app_name" translatable="false">40C3 Schedule Private</string>
+    <string name="preference_title_nextcloud_sync">Nextcloud favorites sync</string>
+    <string name="preference_summary_nextcloud_sync">Sync favorites privately across your devices</string>
+    <string name="nextcloud_sync_title">Nextcloud favorites sync</string>
+    <string name="nextcloud_sync_instructions">Create an app password in Nextcloud under Settings → Security → Devices &amp; sessions. Enter your Nextcloud server address (for example, https://cloud.example.com), username, and that app password. The app creates EventFahrplan/favorites.json in your Nextcloud files, stores these details encrypted on this device, syncs after local changes, and checks for updates from your other devices about every 15 minutes while online.</string>
+    <string name="nextcloud_sync_server_url">Nextcloud server URL</string>
+    <string name="nextcloud_sync_username">Username</string>
+    <string name="nextcloud_sync_app_password">App password (leave blank to keep saved password)</string>
+    <string name="nextcloud_sync_enabled">Enable automatic favorites sync</string>
+    <string name="nextcloud_sync_save">Save settings</string>
+    <string name="nextcloud_sync_test">Test connection</string>
+    <string name="nextcloud_sync_now">Sync now</string>
+    <string name="nextcloud_sync_status_saved">Settings saved.</string>
+    <string name="nextcloud_sync_status_connection_ok">Connection successful.</string>
+    <string name="nextcloud_sync_status_sync_ok">Favorites synced.</string>
     <string name="session_details_screen_name">Details</string>
     <string name="session_details_session_id" translatable="false">
         ID: <xliff:g example="5001a" id="id">%s</xliff:g>

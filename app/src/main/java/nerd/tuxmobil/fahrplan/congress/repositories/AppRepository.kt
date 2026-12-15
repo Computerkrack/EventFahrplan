@@ -10,6 +10,7 @@ import info.metadude.android.eventfahrplan.commons.temporal.Duration
 import info.metadude.android.eventfahrplan.commons.temporal.Moment
 import info.metadude.android.eventfahrplan.database.extensions.toContentValues
 import info.metadude.android.eventfahrplan.database.models.ColumnStatistic
+import info.metadude.android.eventfahrplan.database.models.Favorite as FavoriteDatabaseModel
 import info.metadude.android.eventfahrplan.database.repositories.AlarmsDatabaseRepository
 import info.metadude.android.eventfahrplan.database.repositories.FavoritesDatabaseRepository
 import info.metadude.android.eventfahrplan.database.repositories.MetaDatabaseRepository
@@ -37,6 +38,7 @@ import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onStart
+import nerd.tuxmobil.fahrplan.congress.BuildConfig
 import nerd.tuxmobil.fahrplan.congress.applinks.Slug
 import nerd.tuxmobil.fahrplan.congress.changes.ScheduleChanges
 import nerd.tuxmobil.fahrplan.congress.changes.ScheduleChanges.Companion.computeSessionsWithChangeFlags
@@ -82,6 +84,8 @@ import nerd.tuxmobil.fahrplan.congress.repositories.LoadScheduleState.ParseSucce
 import nerd.tuxmobil.fahrplan.congress.schedule.Conference
 import nerd.tuxmobil.fahrplan.congress.schedule.FahrplanViewModel
 import nerd.tuxmobil.fahrplan.congress.search.SearchRepository
+import nerd.tuxmobil.fahrplan.congress.sync.FavoriteSyncScheduler
+import nerd.tuxmobil.fahrplan.congress.sync.mergeFavorites
 import okhttp3.OkHttpClient
 import info.metadude.android.eventfahrplan.database.models.Meta as MetaDatabaseModel
 import info.metadude.android.eventfahrplan.database.models.Session as SessionDatabaseModel
@@ -111,6 +115,7 @@ object AppRepository : SearchRepository,
 
     private const val LOG_TAG = "AppRepository"
     private lateinit var logging: Logging
+    private lateinit var applicationContext: Context
 
     private val parentJobs = mutableMapOf<String, Job>()
     private var loadScheduleStateObserverJob: Job? = null
@@ -467,6 +472,7 @@ object AppRepository : SearchRepository,
                 useLegacySessionId = buildConfigProvision.useLegacySessionIdInsteadOfGuid,
             ),
     ) {
+        this.applicationContext = context.applicationContext
         this.logging = logging
         this.executionContext = executionContext
         this.buildConfigProvision = buildConfigProvision
@@ -875,7 +881,11 @@ object AppRepository : SearchRepository,
 
     @WorkerThread
     fun updateFavorite(session: SessionAppModel) {
-        val favoriteDatabaseModel = session.toFavoriteDatabaseModel()
+        val previousUpdatedAt = favoritesDatabaseRepository
+            .queryBySessionId(session.sessionId)
+            ?.updatedAt ?: 0L
+        val updatedAt = maxOf(System.currentTimeMillis(), previousUpdatedAt + 1)
+        val favoriteDatabaseModel = session.toFavoriteDatabaseModel(updatedAt)
         val values = favoriteDatabaseModel.toContentValues()
         if (favoritesDatabaseRepository.update(values, session.sessionId) != DATABASE_UPDATE_ERROR) {
             refreshFavoriteSessions()
@@ -884,6 +894,7 @@ object AppRepository : SearchRepository,
             refreshSelectedSession()
             refreshRoomStates()
             refreshUncanceledSessions()
+            scheduleFavoriteSync()
         }
     }
 
@@ -896,6 +907,7 @@ object AppRepository : SearchRepository,
             refreshSelectedSession()
             refreshRoomStates()
             refreshUncanceledSessions()
+            scheduleFavoriteSync()
         }
     }
 
@@ -907,6 +919,7 @@ object AppRepository : SearchRepository,
             refreshSelectedSession()
             refreshRoomStates()
             refreshUncanceledSessions()
+            scheduleFavoriteSync()
         }
     }
 
@@ -971,6 +984,38 @@ object AppRepository : SearchRepository,
         return isSet.also {
             refreshSelectedSession()
             refreshRoomStates()
+        }
+    }
+
+    @WorkerThread
+    fun applySyncedFavorites(favorites: List<FavoriteDatabaseModel>) {
+        var changed = false
+        favorites.forEach { incoming ->
+            val current = favoritesDatabaseRepository.queryBySessionId(incoming.sessionId)
+            val merged = mergeFavorites(listOfNotNull(current), listOf(incoming)).single()
+            if (merged != current) {
+                check(
+                    favoritesDatabaseRepository.update(
+                        merged.toContentValues(),
+                        merged.sessionId,
+                    ) != DATABASE_UPDATE_ERROR,
+                ) { "Could not apply synced favorite for session '${merged.sessionId}'." }
+                changed = true
+            }
+        }
+        if (changed) {
+            refreshFavoriteSessions()
+            refreshChangedSessions()
+            refreshSessions()
+            refreshSelectedSession()
+            refreshRoomStates()
+            refreshUncanceledSessions()
+        }
+    }
+
+    private fun scheduleFavoriteSync() {
+        if (BuildConfig.ENABLE_NEXTCLOUD_SYNC) {
+            FavoriteSyncScheduler.scheduleAfterFavoriteChange(applicationContext)
         }
     }
 
