@@ -20,9 +20,11 @@
 
     <application
         android:name="nerd.tuxmobil.fahrplan.congress.MyApp"
+        android:fullBackupContent="@xml/backup_rules"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:localeConfig="@xml/locales_config"
+        android:dataExtractionRules="@xml/data_extraction_rules"
         android:theme="@style/Theme.Congress"
         tools:targetApi="33">
         <activity
@@ -120,5 +122,13 @@
             android:name=".autoupdate.UpdateService"
             android:exported="false"
             android:permission="android.permission.BIND_JOB_SERVICE" />
+        <service
+            android:name=".sync.FavoriteSyncJobService"
+            android:exported="false"
+            android:permission="android.permission.BIND_JOB_SERVICE" />
+        <activity
+            android:name=".sync.NextcloudSyncSettingsActivity"
+            android:exported="false"
+            android:label="@string/nextcloud_sync_title" />
     </application>
 </manifest>

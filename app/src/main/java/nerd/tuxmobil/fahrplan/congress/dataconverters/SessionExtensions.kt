@@ -24,9 +24,10 @@ fun SessionAppModel.toRoom() = Room(identifier = roomIdentifier, name = roomName
 
 fun SessionDatabaseModel.toDateInfo(): DateInfo = DateInfo(dayIndex, Moment.parseDate(dateText))
 
-fun SessionAppModel.toFavoriteDatabaseModel() = FavoriteDatabaseModel(
+fun SessionAppModel.toFavoriteDatabaseModel(updatedAt: Long = 0) = FavoriteDatabaseModel(
         sessionId = sessionId,
-        isFavorite = isFavorite
+        isFavorite = isFavorite,
+        updatedAt = updatedAt,
 )
 
 fun SessionDatabaseModel.toSessionAppModel(): SessionAppModel {

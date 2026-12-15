@@ -1,0 +1,56 @@
+name: Release private 40C3 APK
+
+on:
+  push:
+    tags:
+      - 'private-v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+          cache: 'gradle'
+
+      - name: Configure private APK signing
+        env:
+          PRIVATE_SIGNING_KEYSTORE_BASE64: ${{ secrets.PRIVATE_SIGNING_KEYSTORE_BASE64 }}
+          PRIVATE_SIGNING_KEYSTORE_PASSWORD: ${{ secrets.PRIVATE_SIGNING_KEYSTORE_PASSWORD }}
+          PRIVATE_SIGNING_KEY_ALIAS: ${{ secrets.PRIVATE_SIGNING_KEY_ALIAS }}
+          PRIVATE_SIGNING_KEY_PASSWORD: ${{ secrets.PRIVATE_SIGNING_KEY_PASSWORD }}
+        run: |
+          test -n "$PRIVATE_SIGNING_KEYSTORE_BASE64"
+          test -n "$PRIVATE_SIGNING_KEYSTORE_PASSWORD"
+          test -n "$PRIVATE_SIGNING_KEY_ALIAS"
+          test -n "$PRIVATE_SIGNING_KEY_PASSWORD"
+          mkdir -p "$RUNNER_TEMP"
+          printf '%s' "$PRIVATE_SIGNING_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/private-signing-key.jks"
+          cat > app/gradle.properties <<EOF
+          signing.ccc40c3Private-release.keystoreFilePath=$RUNNER_TEMP/private-signing-key.jks
+          signing.ccc40c3Private-release.keystorePassword=$PRIVATE_SIGNING_KEYSTORE_PASSWORD
+          signing.ccc40c3Private-release.keyAlias=$PRIVATE_SIGNING_KEY_ALIAS
+          signing.ccc40c3Private-release.keyPassword=$PRIVATE_SIGNING_KEY_PASSWORD
+          EOF
+
+      - name: Build signed APK
+        run: ./gradlew -PprivateVersionCode="$((200000 + GITHUB_RUN_NUMBER))" assembleCcc40c3Private
+
+      - name: Publish APK to GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          apk_path="$(find app/build/outputs/apk/ccc40c3/private -maxdepth 1 -name '*.apk' -print -quit)"
+          test -n "$apk_path"
+          gh release create "$GITHUB_REF_NAME" "$apk_path#EventFahrplan-40C3-Private-${GITHUB_REF_NAME}.apk" \
+            --title "EventFahrplan 40C3 Private ${GITHUB_REF_NAME}" \
+            --generate-notes

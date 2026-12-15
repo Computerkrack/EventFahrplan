@@ -6,10 +6,12 @@ import androidx.core.database.sqlite.transaction
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.FavoritesTable
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.FavoritesTable.Columns.IS_FAVORITE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.FavoritesTable.Columns.SESSION_ID
+import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.FavoritesTable.Columns.UPDATED_AT
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.FavoritesTable.Values.MARKED_AS_FAVORITE
 import info.metadude.android.eventfahrplan.database.contract.FahrplanContract.FavoritesTable.Values.NOT_MARKED_AS_FAVORITE
 import info.metadude.android.eventfahrplan.database.extensions.delete
 import info.metadude.android.eventfahrplan.database.extensions.getInt
+import info.metadude.android.eventfahrplan.database.extensions.getLong
 import info.metadude.android.eventfahrplan.database.extensions.getString
 import info.metadude.android.eventfahrplan.database.extensions.insert
 import info.metadude.android.eventfahrplan.database.extensions.map
@@ -48,8 +50,9 @@ internal class RealFavoritesDatabaseRepository(
             val sessionId = cursor.getString(SESSION_ID)
             val favoriteState = cursor.getInt(IS_FAVORITE)
             val isFavorite = favoriteState == MARKED_AS_FAVORITE
+            val updatedAt = cursor.getLong(UPDATED_AT)
 
-            Favorite(sessionId, isFavorite)
+            Favorite(sessionId, isFavorite, updatedAt)
         }
     }
 
@@ -69,7 +72,8 @@ internal class RealFavoritesDatabaseRepository(
             if (cursor.moveToFirst()) {
                 val favoriteState = cursor.getInt(IS_FAVORITE)
                 val isFavorite = favoriteState == MARKED_AS_FAVORITE
-                Favorite(sessionId, isFavorite)
+                val updatedAt = cursor.getLong(UPDATED_AT)
+                Favorite(sessionId, isFavorite, updatedAt)
             } else {
                 null
             }
@@ -81,15 +85,20 @@ internal class RealFavoritesDatabaseRepository(
      * with the given [sessionIds].
      */
     override fun delete(sessionIds: Set<String>): Int {
-        with(sqLiteOpenHelper) {
-            return writableDatabase.updateRows(
-                tableName = FavoritesTable.NAME,
-                contentValues = ContentValues().apply {
-                    put(IS_FAVORITE, NOT_MARKED_AS_FAVORITE)
-                },
-                columnName = SESSION_ID,
-                columnValues = sessionIds,
-            )
+        val now = System.currentTimeMillis()
+        return sessionIds.sumOf { sessionId ->
+            val updatedAt = maxOf(now, (queryBySessionId(sessionId)?.updatedAt ?: 0L) + 1)
+            with(sqLiteOpenHelper) {
+                writableDatabase.updateRows(
+                    tableName = FavoritesTable.NAME,
+                    contentValues = ContentValues().apply {
+                        put(IS_FAVORITE, NOT_MARKED_AS_FAVORITE)
+                        put(UPDATED_AT, updatedAt)
+                    },
+                    columnName = SESSION_ID,
+                    columnValues = setOf(sessionId),
+                )
+            }
         }
     }
 
@@ -97,13 +106,23 @@ internal class RealFavoritesDatabaseRepository(
      * Resets the value of the [IS_FAVORITE] column to [`false`][NOT_MARKED_AS_FAVORITE] for each row.
      * Rows are not removed.
      */
-    override fun deleteAll() = with(sqLiteOpenHelper) {
-        writableDatabase.transaction {
-            updateRows(
-                    tableName = FavoritesTable.NAME,
-                    contentValues = ContentValues().apply {
-                        put(IS_FAVORITE, NOT_MARKED_AS_FAVORITE)
-                    })
+    override fun deleteAll(): Int {
+        val now = System.currentTimeMillis()
+        val favorites = query()
+        return with(sqLiteOpenHelper) {
+            writableDatabase.transaction {
+                favorites.sumOf { favorite ->
+                    updateRows(
+                        tableName = FavoritesTable.NAME,
+                        contentValues = ContentValues().apply {
+                            put(IS_FAVORITE, NOT_MARKED_AS_FAVORITE)
+                            put(UPDATED_AT, maxOf(now, favorite.updatedAt + 1))
+                        },
+                        columnName = SESSION_ID,
+                        columnValues = setOf(favorite.sessionId),
+                    )
+                }
+            }
         }
     }
 

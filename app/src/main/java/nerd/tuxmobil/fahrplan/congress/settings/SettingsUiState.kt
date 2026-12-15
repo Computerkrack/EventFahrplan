@@ -11,6 +11,7 @@ internal data class SettingsUiState(
     val isNotificationSettingsVisible: Boolean = Build.VERSION.SDK_INT >= Build.VERSION_CODES.O,
     val isAlternativeScheduleUrlVisible: Boolean = BuildConfig.ENABLE_ALTERNATIVE_SCHEDULE_URL,
     val isEngelsystemCategoryVisible: Boolean = BuildConfig.ENABLE_ENGELSYSTEM_SHIFTS,
+    val isNextcloudSyncVisible: Boolean = BuildConfig.ENABLE_NEXTCLOUD_SYNC,
 
     val settings: Settings = Settings(),
     val nextFetch: NextFetch = NextFetch.INVALID,

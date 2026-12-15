@@ -30,4 +30,5 @@ internal sealed interface SettingsViewEvent {
 
     data object EngelsystemUrlClicked : SettingsViewEvent
     data class SetEngelsystemShiftsUrl(val url: String) : SettingsViewEvent
+    data object NextcloudSyncClicked : SettingsViewEvent
 }

@@ -16,6 +16,10 @@ plugins {
 }
 
 extra["APP_VERSION"] = gitSha()
+val privateApkVersionCode = providers.gradleProperty("privateVersionCode")
+    .orNull
+    ?.toIntOrNull()
+    ?: 200000
 
 // Align Roborazzi Compose Preview shards with JVM unit-test parallelism (Roborazzi generatedTestClassCount).
 val unitTestMaxParallelForks = maxOf(1, Runtime.getRuntime().availableProcessors() / 2)
@@ -29,7 +33,7 @@ android {
     buildToolsVersion = config.versions.build.tools.get()
 
     defaultConfig {
-        versionCode = 200000
+        versionCode = privateApkVersionCode
         versionName = "2.0.0"
         minSdk = config.versions.min.sdk.get().toInt()
         targetSdk = config.versions.target.sdk.get().toInt()
@@ -68,12 +72,18 @@ android {
         buildConfigField("String", "FOSDEM_ROOM_STATES_URL", """""""")
         buildConfigField("String", "LIVE_STREAMS_URL", """""""")
         buildConfigField("String", "VIDEO_RECORDINGS_URL", """""""")
+        buildConfigField("boolean", "ENABLE_NEXTCLOUD_SYNC", "false")
     }
 
     buildFeatures {
         buildConfig = true
         compose = true
         resValues = true
+    }
+
+    signingConfigs {
+        create("ccc40c3")
+        create("ccc40c3Private")
     }
 
     buildTypes {
@@ -95,10 +105,23 @@ android {
                 "proguard-rules/zstd.pro",
             )
         }
-    }
-
-    signingConfigs {
-        create("ccc40c3")
+        create("private") {
+            initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
+            applicationIdSuffix = ".private"
+            versionNameSuffix = "-PRIVATE"
+            buildConfigField("boolean", "ENABLE_NEXTCLOUD_SYNC", "true")
+            signingConfig = if (hasSigningConfig("ccc40c3Private")) {
+                signingConfigs.getByName("ccc40c3Private").apply {
+                    storeFile = file(getSigningProperty("ccc40c3Private", "keystoreFilePath")!!)
+                    storePassword = getSigningProperty("ccc40c3Private", "keystorePassword")
+                    keyAlias = getSigningProperty("ccc40c3Private", "keyAlias")
+                    keyPassword = getSigningProperty("ccc40c3Private", "keyPassword")
+                }
+            } else {
+                signingConfigs.getByName("debug")
+            }
+        }
     }
 
     val defaultDimension = "default"

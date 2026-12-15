@@ -8,6 +8,7 @@ internal sealed interface SettingsEffect {
     data object NavigateBack : SettingsEffect
     data object LaunchNotificationSettingsScreen : SettingsEffect
     data object LaunchSessionAlarmChannelSettingsScreen : SettingsEffect
+    data object LaunchNextcloudSyncSettings : SettingsEffect
     data class PickAlarmTone(val currentAlarmTone: Uri?) : SettingsEffect
     data class SetActivityResult(val keys: ImmutableList<String>) : SettingsEffect
 }

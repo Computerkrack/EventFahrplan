@@ -58,6 +58,7 @@ public interface FahrplanContract {
             String ID = "_id";
             String SESSION_ID = "eventid"; // Keep column name to avoid database migration.
             String IS_FAVORITE = "highlight"; // Keep column name to avoid database migration.
+            String UPDATED_AT = "updated_at";
         }
 
         interface Values {

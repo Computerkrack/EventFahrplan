@@ -30,6 +30,7 @@ import nerd.tuxmobil.fahrplan.congress.schedulestatistic.ScheduleStatisticActivi
 import nerd.tuxmobil.fahrplan.congress.settings.AlarmToneResult.AlarmToneUri
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.LaunchNotificationSettingsScreen
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.LaunchSessionAlarmChannelSettingsScreen
+import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.LaunchNextcloudSyncSettings
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.NavigateBack
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.NavigateTo
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsEffect.PickAlarmTone
@@ -48,6 +49,7 @@ import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.SetAlternative
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.SetEngelsystemShiftsUrl
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.SetScheduleRefreshInterval
 import nerd.tuxmobil.fahrplan.congress.settings.SettingsViewEvent.SetSocialMediaHashtagsHandles
+import nerd.tuxmobil.fahrplan.congress.sync.NextcloudSyncSettingsActivity
 
 @Composable
 internal fun SettingsScreen(
@@ -75,6 +77,9 @@ internal fun SettingsScreen(
                 NavigateBack -> navController.popBackStack()
                 LaunchNotificationSettingsScreen -> context.launchSystemNotificationScreen()
                 LaunchSessionAlarmChannelSettingsScreen -> context.launchSessionAlarmChannelSettingsScreen()
+                LaunchNextcloudSyncSettings -> context.startActivity(
+                    Intent(context, NextcloudSyncSettingsActivity::class.java),
+                )
                 is PickAlarmTone -> pickAlarmToneLauncher.launch(effect.currentAlarmTone)
                 is SetActivityResult -> onSetActivityResult(effect.keys)
             }
