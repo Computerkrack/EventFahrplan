@@ -107,6 +107,7 @@ android {
         }
         create("private") {
             initWith(getByName("release"))
+            matchingFallbacks += listOf("release")
             applicationIdSuffix = ".private"
             versionNameSuffix = "-PRIVATE"
             buildConfigField("boolean", "ENABLE_NEXTCLOUD_SYNC", "true")
